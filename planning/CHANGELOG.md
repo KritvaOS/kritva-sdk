@@ -1,5 +1,9 @@
 # Planning Changelog
 
+## 2026-12-06 (D-201: CLI boundary and M4 anchors)
+- kritva-program D-201 gives the CLI to kritva-studio (KOS-STUDIO-004) and narrows PROPOSED-NEW-COMMUNITY-012-01 to the SDK Python developer API. Added the proposed local tasks KOS-SDK-010 and KOS-SDK-011 as anchors for 012-01 and 012-02 under the local label V2-M4-SDK-001, which is not registered centrally and carries no weight or credit.
+- Retitled KOS-SDK-006 to the simulation adapter only; examples moved to KOS-SDK-011. Replaced the line that V2-M4 has no SDK deliverable. Planning documents only; no code, gate or task acceptance change.
+
 ## 2026-11-28 (KOS-SDK-005 documentation wording)
 - Found in the manual review of KOS-SDK-005 (AC-006): API.md and ARCHITECTURE.md still described the stream and frame-graph adapters as a later increment. Both now say they are implemented under KOS-SDK-005, matching the support matrix. Wording only; no code, gate or task change.
 

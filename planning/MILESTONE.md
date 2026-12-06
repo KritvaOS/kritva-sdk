@@ -8,11 +8,12 @@
 | V2-M1 | V2-M1-SDK-001 | Local planning label only: Python-first architecture and developer API reviewed. No M1 progress is claimed until the program decides SDK ownership (a V2-M2 exit condition) |
 | V2-M2 | V2-M2-SDK-001 | Python package, reproducible build, configuration, contract compatibility and Sense models |
 | V2-M3 | V2-M3-SDK-001 | Control Plane and capability API adapters |
-| V2-M5 | V2-M5-SDK-001 | Simulation adapter and reproducible examples |
+| V2-M4 | V2-M4-SDK-001 | Local planning label, not registered centrally: SDK Python developer API, API examples, package documentation and clean-environment tests (D-201). The CLI is owned by kritva-studio |
+| V2-M5 | V2-M5-SDK-001 | Simulation adapter and its conformance tests |
 | V2-M7 | V2-M7-SDK-001 | Telemetry, events and execution results |
 | V2-M8 | V2-M8-SDK-001 | Security, compatibility and release readiness |
 
-V2-M4 has no direct SDK deliverable. V2-M6 remains HOLD; no physical SDK integration is planned. M7 software evidence cannot imply physical readiness.
+The SDK delivers the Python developer API, API examples and documentation in V2-M4 (D-201); it delivers no CLI. V2-M6 remains HOLD; no physical SDK integration is planned. M7 software evidence cannot imply physical readiness.
 
 > Governance note: kritva-program's V2-M2 exit includes "Sim and SDK ownership location decided", and the SDK workstream is registered to this repository (D-149). Local milestone work is planning against proposed program milestones and earns no program credit.
 
@@ -25,8 +26,11 @@ Tasks KOS-SDK-002/003. Exit: clean install, reproducible package artifacts, vers
 ## V2-M3-SDK-001 — Service and capability integration
 Tasks KOS-SDK-004/005/009. Exit: approved Control Plane API/security boundary; exact upstream contract pins; typed adapters; timeout, cancellation, idempotency, retry and error tests.
 
-## V2-M5-SDK-001 — Simulation and examples
-Task KOS-SDK-006. Exit: approved simulation interface, replayable examples and smoke tests; all evidence labelled simulation.
+## V2-M4-SDK-001 — Developer API and examples
+Tasks KOS-SDK-010/011 (proposed, D-201). Exit: documented typed Python developer API with no CLI, API examples that run against fixtures or mocks, package documentation and clean-environment install tests. Local planning label only; the program row is PROPOSED-NEW-COMMUNITY-012-01 and 012-02.
+
+## V2-M5-SDK-001 — Simulation adapter
+Task KOS-SDK-006. Exit: approved simulation interface, adapter conformance tests and smoke tests; all evidence labelled simulation.
 
 ## V2-M7-SDK-001 — Telemetry and results
 Task KOS-SDK-007. Exit: approved telemetry/event/result contracts, tested lifecycle/stale-data/error paths and reproducible software evidence.
