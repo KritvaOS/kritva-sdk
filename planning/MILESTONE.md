@@ -35,4 +35,4 @@ Task KOS-SDK-007. Exit: approved telemetry/event/result contracts, tested lifecy
 Task KOS-SDK-008. Exit: security dispositions, compatibility matrix, release integrity, install/upgrade/recovery procedures, accepted residual risks and completion record.
 
 ## Schedule references
-Inherit central planning targets only as references: M1 2026-11-30; M2 2027-01-15; M3 2027-03-15; M5 2027-06-15; M7 2027-08-15; M8 2027-09-13. They are not SDK commitments or capacity estimates. M6 remains HOLD without a date.
+Dates are not kept here. The only schedule source is kritva-program `v2/planning/milestones.json` (D-183). Milestone targets are planning dates, not SDK commitments or capacity estimates. M6 remains HOLD without a date.
