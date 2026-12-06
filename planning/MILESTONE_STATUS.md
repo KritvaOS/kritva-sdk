@@ -7,6 +7,7 @@
 | V2-M1-SDK-001 | KOS-SDK-001 | TASKS COMPLETE, acceptance pending | Owner architecture/API review |
 | V2-M2-SDK-001 | KOS-SDK-002/003 | TASKS COMPLETE, acceptance pending | M1 approval; package decisions |
 | V2-M3-SDK-001 | KOS-SDK-004/005 | APPROVED_PLAN, NOT_STARTED | Control Plane and capability contracts |
+| V2-M4-SDK-001 | KOS-SDK-010/011 | PROPOSED (D-201), NOT_STARTED | Studio owns the CLI; SDK-001 to 005 |
 | V2-M5-SDK-001 | KOS-SDK-006 | APPROVED_PLAN, NOT_STARTED | Simulation contract |
 | V2-M7-SDK-001 | KOS-SDK-007 | APPROVED_PLAN, NOT_STARTED | Telemetry/result contracts |
 | V2-M8-SDK-001 | KOS-SDK-008 | APPROVED_PLAN, NOT_STARTED | Security and release evidence |
