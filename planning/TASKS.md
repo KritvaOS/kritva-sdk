@@ -15,6 +15,7 @@
 | KOS-SDK-011 | Add SDK API examples, package documentation and clean-environment tests | V2-M4-SDK-001 | PROPOSED (D-201), anchor for PROPOSED-NEW-COMMUNITY-012-02; NOT_STARTED; no credit | KOS-SDK-010 |
 | KOS-SDK-009 | Implement Motion, Mind and Skill adapters | V2-M3-SDK-001 | APPROVED_PLAN, NOT_STARTED (D-153; conditional on its upstream contracts; no credit) | approved, tagged Motion/Mind/Skill contracts (currently DRAFT/PROPOSED) |
 | KOS-SDK-008 | Complete security, compatibility and release readiness | V2-M8-SDK-001 | APPROVED_PLAN, NOT_STARTED (D-153; conditional on its upstream contracts; no credit) | previous milestones |
+| KOS-SDK-012 | Maintenance fixes: bug, test and CI corrections after acceptance, one pull request each | none (maintenance) | NOT_STARTED (proposed 2026-12-15 for the owner to register and start; no weight, no credit) | none |
 
 D-201 narrows PROPOSED-NEW-COMMUNITY-012-01 to the SDK Python developer API and gives the CLI to kritva-studio (KOS-STUDIO-004). KOS-SDK-006 is the simulation adapter only; examples move to KOS-SDK-011.
 
