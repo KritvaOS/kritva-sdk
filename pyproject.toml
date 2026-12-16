@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "kritva-sdk"
 dynamic = ["version"]
-description = "Contract-first Python SDK for Kritva: typed models and validators over approved, versioned contracts (preview; no contract support is implemented yet)"
+description = "Contract-first Python SDK for Kritva: typed models and validators over approved, versioned contracts (preview; implements the Sense sample, stream and frame graph contracts 0.1.0; no network client)"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"

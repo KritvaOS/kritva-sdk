@@ -34,5 +34,25 @@ class PackageFoundationTest(unittest.TestCase):
         self.assertRegex(text, re.compile(r"^dependencies = \[\]$", re.M))
 
 
+class RecordTruthTest(unittest.TestCase):
+    """README.md and the package description must not deny what the repository has (audit finding KCI-SDK-02)."""
+
+    def test_readme_does_not_deny_the_package_build_or_the_gates(self):
+        text = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+        self.assertTrue((ROOT / "pyproject.toml").is_file())
+        self.assertIsNone(re.search(r"no package build exists", text, re.I),
+                          "README says no package build exists; pyproject.toml builds the wheel and sdist")
+        for gate in ("check", "test"):
+            self.assertIsNone(re.search(r"`make %s`[^.]*NOT_IMPLEMENTED" % gate, text),
+                              f"README calls make {gate} NOT_IMPLEMENTED; the Makefile implements it")
+
+    def test_description_does_not_deny_contract_support(self):
+        from kritva_sdk.compat import supported_contracts
+        m = re.search(r'^description = "(.*)"$', (ROOT / "pyproject.toml").read_text(encoding="utf-8"), re.M)
+        self.assertIsNotNone(m)
+        self.assertTrue(supported_contracts())
+        self.assertNotRegex(m.group(1), re.compile(r"no contract support|not implemented", re.I))
+
+
 if __name__ == "__main__":
     unittest.main()
