@@ -1,5 +1,8 @@
 # Planning Changelog
 
+## 2026-12-15 (maintenance task proposed)
+- Proposed task KOS-SDK-012 (maintenance fixes: bug, test and CI corrections after acceptance, one pull request each) in `planning/TASKS.md`, status NOT_STARTED until the owner registers and starts it (Tasks: None; task record proposal, no code). Fix pull requests that belong to no other open task cite it in their `Task:` footer, since every commit other than docs or chore needs a task.
+
 ## 2026-12-06 (D-201: CLI boundary and M4 anchors)
 - kritva-program D-201 gives the CLI to kritva-studio (KOS-STUDIO-004) and narrows PROPOSED-NEW-COMMUNITY-012-01 to the SDK Python developer API. Added the proposed local tasks KOS-SDK-010 and KOS-SDK-011 as anchors for 012-01 and 012-02 under the local label V2-M4-SDK-001, which is not registered centrally and carries no weight or credit.
 - Retitled KOS-SDK-006 to the simulation adapter only; examples moved to KOS-SDK-011. Replaced the line that V2-M4 has no SDK deliverable. Planning documents only; no code, gate or task acceptance change.
