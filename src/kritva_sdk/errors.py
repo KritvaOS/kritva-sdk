@@ -3,7 +3,8 @@
 Contract errors preserve the upstream violation codes (for the Sense contract these are the codes defined by
 contract/SENSE_CONTRACT.md) unchanged, together with the field path and message. Error text never contains
 credentials or other secrets: it describes the offending field and the rule, not configuration values beyond the
-rejected contract version string.
+rejected contract version string. A caller-supplied value that error text echoes is cut to a bounded length
+(``_bounded_repr`` and ``_bounded_text``), so a huge or hostile input cannot make the message grow with it.
 """
 from __future__ import annotations
 
@@ -14,6 +15,23 @@ __all__ = ["SdkError", "Violation", "ContractError", "UnsupportedContractVersion
 # Upstream code used when a contract version is not supported by this SDK release.
 UNSUPPORTED_CONTRACT_VERSION = "UNSUPPORTED_CONTRACT_VERSION"
 MALFORMED_FIELD = "MALFORMED_FIELD"
+
+# Longest echo of a caller-supplied value in error text. Above the longest valid identifier (a sensor id is at most
+# 131 characters), so a value that conforms is never cut and messages for it stay identical to the upstream ones.
+_ECHO_LIMIT = 160
+_CUT_MARK = "..."
+
+
+def _bounded_text(text: str) -> str:
+    """``text`` unchanged if it has at most ``_ECHO_LIMIT`` characters, else its first ``_ECHO_LIMIT`` and ``...``."""
+    return text if len(text) <= _ECHO_LIMIT else text[:_ECHO_LIMIT] + _CUT_MARK
+
+
+def _bounded_repr(value: object) -> str:
+    """``repr(value)`` for error text, cut like :func:`_bounded_text`; a long string is sliced before ``repr``."""
+    if isinstance(value, str) and len(value) > _ECHO_LIMIT:
+        value = value[:_ECHO_LIMIT + 1]  # still longer than the limit once quoted, so the result is cut
+    return _bounded_text(repr(value))
 
 
 class SdkError(Exception):
@@ -64,5 +82,6 @@ class UnsupportedContractVersion(ContractError):
 
     @classmethod
     def for_version(cls, contract: str, version: str, path: str, supported: tuple[str, ...]) -> "UnsupportedContractVersion":
-        msg = f"{contract} contract version {version!r} is not supported; supported: {', '.join(supported)}"
+        msg = (f"{contract} contract version {_bounded_repr(version)} is not supported; "
+               f"supported: {', '.join(supported)}")
         return cls([Violation(path=path, code=UNSUPPORTED_CONTRACT_VERSION, message=msg)])

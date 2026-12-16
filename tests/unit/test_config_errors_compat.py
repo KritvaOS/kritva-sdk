@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from kritva_sdk import SdkConfig, supported_contracts  # noqa: E402
 from kritva_sdk.compat import require_supported  # noqa: E402
 from kritva_sdk.errors import ContractError, SdkError, UnsupportedContractVersion, Violation  # noqa: E402
+from kritva_sdk.errors import _ECHO_LIMIT, _bounded_repr, _bounded_text  # noqa: E402
 
 
 class CompatTest(unittest.TestCase):
@@ -126,6 +127,33 @@ class BaseImportTest(unittest.TestCase):
             importlib.import_module(m)
         for name in ("rclpy", "ament_index_python", "requests", "urllib3", "httpx", "jsonschema", "kritva_sense"):
             self.assertNotIn(name, sys.modules)
+
+
+class BoundedEchoTest(unittest.TestCase):
+    """Caller-supplied values echoed in error text are cut to a bounded length (audit finding KCI-SDK-05)."""
+
+    def test_short_values_are_unchanged(self):
+        for value in ("", "0.2.0", "imu.main", "x" * (_ECHO_LIMIT - 2), 7, None, ["0.1.0"]):
+            with self.subTest(value=value):
+                self.assertEqual(_bounded_repr(value), repr(value))
+        self.assertEqual(_bounded_text("x" * _ECHO_LIMIT), "x" * _ECHO_LIMIT)
+
+    def test_long_values_are_cut(self):
+        for value in ("x" * (_ECHO_LIMIT - 1), "x" * 10_000_000, ["y" * 1000], "\x00" * 1000):
+            with self.subTest(size=len(value)):
+                out = _bounded_repr(value)
+                self.assertEqual(len(out), _ECHO_LIMIT + 3)
+                self.assertTrue(out.endswith("..."))
+                self.assertTrue(repr(value).startswith(out[:-3]))
+        self.assertEqual(_bounded_text("v" * 10_000), "v" * _ECHO_LIMIT + "...")
+
+    def test_unsupported_version_message_is_bounded(self):
+        with self.assertRaises(UnsupportedContractVersion) as cm:
+            require_supported("sense", "9" * 100_000)
+        self.assertLessEqual(len(cm.exception.message), _ECHO_LIMIT + 100)
+        with self.assertRaises(UnsupportedContractVersion) as cm:
+            require_supported("sense", "0.2.0")
+        self.assertEqual(cm.exception.message, "sense contract version '0.2.0' is not supported; supported: 0.1.0")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,7 @@ Evidence records exact commit SHA, CI run ID, command, result, environment and s
 | Integration | `make test-integration` | `scripts/integration_gate.py --full`: INT-01 offline isolated import, INT-02 wire round trip, INT-03 negative path and no secrets in errors, INT-04 provenance drift, INT-05 oracle parity, INT-06 packaging, INT-07 JSON Schema subset | `make oracle-fetch`, PyPI or `KRITVA_WHEELHOUSE`, `jsonschema` |
 | Regression | `make test-regression` | `scripts/regression_gate.py`: REG-01..07 against `tests/regression/golden` ([inventory](tests/regression/REGRESSION_INVENTORY.md)) | none |
 | Combined | `make test` | unit, integration and regression once each, shown separately | as integration |
+| Type check | `python3 -m mypy --strict src/kritva_sdk` | mypy in strict mode over the library (no mypy configuration in the repository); runs in the `gates` workflow, not in `make preflight` | `mypy` (CI pins 2.3.1) |
 | Docs | `make docs-check` | Relative Markdown links resolve (vendored upstream files excluded) | none |
 | Acceptance | `make acceptance` | `scripts/acceptance_gate.py --full`: automatable criteria of KOS-SDK-001..003 from `tests/acceptance/ACCEPTANCE_MAP.json`; manual criteria are listed and never reported as passed | as integration |
 
