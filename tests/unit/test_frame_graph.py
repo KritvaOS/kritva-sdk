@@ -12,13 +12,14 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import kritva_sdk.frame_graph as fg  # noqa: E402
 from kritva_sdk.compat import supported_contracts  # noqa: E402
-from kritva_sdk.errors import ContractError, SdkError  # noqa: E402
+from kritva_sdk.errors import _ECHO_LIMIT, ContractError, SdkError  # noqa: E402
 from kritva_sdk.frame_graph import (FrameGraph, FrameGraphContractError, FrameGraphUsageError, FrameTransform,  # noqa: E402
                                     Quaternion, Resolution, ResolvedTransform, Translation, UnsupportedFrameGraphVersion,
                                     parse_frame_graph, resolve, transform_point, validate_graph, validate_transform)
@@ -160,6 +161,21 @@ class GraphRulesTest(unittest.TestCase):
         self.assertEqual(codes(validate_graph({"contract_version": "0.1.0", "transforms": {}})), ["FG_MALFORMED"])
         self.assertEqual(codes(validate_graph({**graph(), "extra": 1})), ["FG_UNKNOWN_FIELD"])
         self.assertEqual(validate_graph(graph()), ())
+
+    def test_version_support_comes_from_compat(self):
+        with mock.patch.dict("kritva_sdk.compat._SUPPORTED", {"frame_graph": ("0.1.0", "0.1.1")}):
+            self.assertEqual(validate_graph({"contract_version": "0.1.1", "transforms": []}), ())
+            msgs = [v.message for v in validate_graph({"contract_version": "0.2.0", "transforms": []})]
+            self.assertEqual(msgs, ["'0.2.0' is not supported; supported: 0.1.0, 0.1.1"])
+        self.assertEqual(codes(validate_graph({"contract_version": "0.1.1", "transforms": []})),
+                         ["FG_UNSUPPORTED_VERSION"])
+
+    def test_echoed_version_is_bounded(self):
+        (v,) = validate_graph({"contract_version": "9" * 100_000, "transforms": []})
+        self.assertEqual(v.code, "FG_UNSUPPORTED_VERSION")
+        self.assertLessEqual(len(v.message), _ECHO_LIMIT + 100)
+        (v,) = validate_graph({"contract_version": "0.2.0", "transforms": []})
+        self.assertEqual(v.message, "'0.2.0' is not supported; supported: 0.1.0")
 
     def test_duplicate_edge_multiple_parents_and_cycles(self):
         a = edge("world", "base")

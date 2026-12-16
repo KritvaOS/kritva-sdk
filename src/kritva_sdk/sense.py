@@ -26,7 +26,7 @@ from types import MappingProxyType
 from typing import Any
 
 from kritva_sdk.compat import supported_contracts
-from kritva_sdk.errors import ContractError, UnsupportedContractVersion, Violation
+from kritva_sdk.errors import ContractError, UnsupportedContractVersion, Violation, _bounded_repr, _bounded_text
 
 __all__ = [
     "SENSE_CONTRACT_VERSION", "ERROR_CODES", "FRAMES", "CLOCKS", "TIMESTAMP_UNIT", "VALIDITY_STATES", "KINDS",
@@ -149,7 +149,7 @@ def validate_sample(payload: object) -> tuple[Violation, ...]:
             out.append(_v("MALFORMED_FIELD", "contract_version", "must be a string"))
         elif version not in supported:
             out.append(_v("UNSUPPORTED_CONTRACT_VERSION", "contract_version",
-                          f"{version} is not supported (supported: {', '.join(supported)})"))
+                          f"{_bounded_text(version)} is not supported (supported: {', '.join(supported)})"))
 
     if "sensor_id" in payload:
         sid = payload["sensor_id"]
@@ -164,7 +164,7 @@ def validate_sample(payload: object) -> tuple[Violation, ...]:
         if not isinstance(raw_kind, str):
             out.append(_v("MALFORMED_FIELD", "kind", "must be a string"))
         elif raw_kind not in KINDS:
-            out.append(_v("MALFORMED_FIELD", "kind", f"unknown kind {raw_kind!r}"))
+            out.append(_v("MALFORMED_FIELD", "kind", f"unknown kind {_bounded_repr(raw_kind)}"))
         else:
             kind = raw_kind
 
@@ -179,7 +179,8 @@ def validate_sample(payload: object) -> tuple[Violation, ...]:
         if not isinstance(frame, str):
             out.append(_v("MALFORMED_FIELD", "frame_id", "must be a string"))
         elif frame not in FRAMES:
-            out.append(_v("UNKNOWN_FRAME", "frame_id", f"{frame!r} is not a defined frame ({', '.join(FRAMES)})"))
+            out.append(_v("UNKNOWN_FRAME", "frame_id",
+                          f"{_bounded_repr(frame)} is not a defined frame ({', '.join(FRAMES)})"))
 
     validity: str | None = None
     if "validity" in payload:
