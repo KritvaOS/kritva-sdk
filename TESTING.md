@@ -42,7 +42,7 @@ Evidence records exact commit SHA, CI run ID, command, result, environment and s
 | Structure | `make check` | Required planning files exist; commit-message checker tests pass | none |
 | Lint | `make lint` | `scripts/lint.py`: syntax, unused and wildcard imports, bare except, mutable defaults, whitespace, no `print` and no forbidden import (network, ROS 2, jsonschema, kritva-sense) in the library | none |
 | Unit | `make test-unit` | `tests/unit`, including the tests of the gate scripts | none |
-| Integration | `make test-integration` | `scripts/integration_gate.py --full`: INT-01 offline isolated import, INT-02 wire round trip, INT-03 negative path and no secrets in errors, INT-04 provenance drift, INT-05 oracle parity, INT-06 packaging, INT-07 JSON Schema subset | `make oracle-fetch`, PyPI or `KRITVA_WHEELHOUSE`, `jsonschema` |
+| Integration | `make test-integration` | `scripts/integration_gate.py --full`: INT-01 offline isolated import, INT-02 wire round trip, INT-03 negative path, and a secret placed in the undefined fields of every fixture never reaches error text, INT-04 provenance drift, INT-05 oracle parity, INT-06 packaging, INT-07 JSON Schema subset | `make oracle-fetch`, PyPI or `KRITVA_WHEELHOUSE`, `jsonschema` |
 | Regression | `make test-regression` | `scripts/regression_gate.py`: REG-01..07 against `tests/regression/golden` ([inventory](tests/regression/REGRESSION_INVENTORY.md)) | none |
 | Combined | `make test` | unit, integration and regression once each, shown separately | as integration |
 | Type check | `python3 -m mypy --strict src/kritva_sdk` | mypy in strict mode over the library (no mypy configuration in the repository); runs in the `gates` workflow, not in `make preflight` | `mypy` (CI pins 2.3.1) |
