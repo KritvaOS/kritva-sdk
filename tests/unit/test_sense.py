@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
 import kritva_sdk.sense as sense  # noqa: E402
-from kritva_sdk.errors import ContractError, UnsupportedContractVersion  # noqa: E402
+from kritva_sdk.errors import _ECHO_LIMIT, ContractError, UnsupportedContractVersion  # noqa: E402
 from kritva_sdk.sense import Measurement, SenseSample, Timestamp, parse_sample, validate_sample  # noqa: E402
 
 BASES = {
@@ -333,6 +333,21 @@ class Hygiene(unittest.TestCase):
         src = str(Path(__file__).resolve().parents[2] / "src")
         done = subprocess.run([sys.executable, "-I", "-c", code, src], capture_output=True, text=True, check=False)
         self.assertEqual(done.returncode, 0, f"library imported a forbidden module: {done.stdout.strip()} {done.stderr[-300:]}")
+
+
+class BoundedEchoTest(unittest.TestCase):
+    def test_echoed_values_are_bounded(self):
+        huge = "z" * 100_000
+        for field in ("kind", "frame_id", "contract_version"):
+            with self.subTest(field=field):
+                messages = [v.message for v in validate_sample(sample(**{field: huge}))]
+                self.assertTrue(messages)
+                self.assertTrue(all(len(m) <= _ECHO_LIMIT + 100 for m in messages), field)
+
+    def test_short_values_keep_the_upstream_text(self):
+        self.assertIn("unknown kind 'sonar'", [v.message for v in validate_sample(sample(kind="sonar"))])
+        self.assertIn("0.2.0 is not supported (supported: 0.1.0)",
+                      [v.message for v in validate_sample(sample(contract_version="0.2.0"))])
 
 
 if __name__ == "__main__":

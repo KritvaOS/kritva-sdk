@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from kritva_sdk.compat import supported_contracts
-from kritva_sdk.errors import ContractError, SdkError, Violation
+from kritva_sdk.errors import ContractError, SdkError, Violation, _bounded_repr, _bounded_text
 from kritva_sdk.sense import CLOCKS, KINDS, TIMESTAMP_UNIT, SenseSample, parse_sample, validate_sample
 from kritva_sdk.sense import _SENSOR_ID as _SENSOR_ID_RE
 
@@ -267,19 +267,22 @@ class StreamChecker:
             self._add(pos, "STREAM_MALFORMED", path + ".sample", "must be an object")
             return
         seq = s.get("sequence") if _is_seq(s.get("sequence")) else None
-        ts = s.get("timestamp")
+        raw_ts = s.get("timestamp")
+        ts: dict[str, Any] = raw_ts if isinstance(raw_ts, dict) else {}
         # a recognised clock is enough to compare with the stream clock; a usable timestamp (for the regression
         # check) also needs the unit ns and an integer value >= 0, as the sample contract requires
-        clock_ok = isinstance(ts, dict) and isinstance(ts.get("clock"), str) and ts["clock"] in CLOCKS
+        clock_ok = isinstance(ts.get("clock"), str) and ts["clock"] in CLOCKS
         ts_ok = clock_ok and ts.get("unit") == TIMESTAMP_UNIT and _is_seq(ts.get("value"))
         # identity and clock, against the values fixed by the open record
         if "sensor_id" in self._ident and isinstance(s.get("sensor_id"), str) \
                 and s["sensor_id"] != self._ident["sensor_id"]:
             self._add(pos, "STREAM_SENSOR_CHANGE", path + ".sample.sensor_id",
-                      "%r differs from the stream sensor %r" % (s["sensor_id"], self._ident["sensor_id"]))
+                      "%s differs from the stream sensor %s"
+                      % (_bounded_repr(s["sensor_id"]), _bounded_repr(self._ident["sensor_id"])))
         if "kind" in self._ident and isinstance(s.get("kind"), str) and s["kind"] != self._ident["kind"]:
             self._add(pos, "STREAM_KIND_CHANGE", path + ".sample.kind",
-                      "%r differs from the stream kind %r" % (s["kind"], self._ident["kind"]))
+                      "%s differs from the stream kind %s"
+                      % (_bounded_repr(s["kind"]), _bounded_repr(self._ident["kind"])))
         if "clock" in self._ident and clock_ok and ts["clock"] != self._ident["clock"]:
             self._add(pos, "STREAM_CLOCK_MISMATCH", path + ".sample.timestamp.clock",
                       "%s differs from the stream clock %s" % (ts["clock"], self._ident["clock"]))
@@ -362,7 +365,7 @@ def check_stream(doc: object) -> StreamResult:
             checker._add(-1, "STREAM_MALFORMED", "stream_version", "must be a string")
         elif ver not in supported:
             checker._add(-1, "STREAM_UNSUPPORTED_VERSION", "stream_version",
-                         "%s is not supported (supported: %s)" % (ver, ", ".join(supported)))
+                         "%s is not supported (supported: %s)" % (_bounded_text(ver), ", ".join(supported)))
     if "records" in doc:
         if not isinstance(doc["records"], list):
             checker._add(-1, "STREAM_MALFORMED", "records", "must be an array")

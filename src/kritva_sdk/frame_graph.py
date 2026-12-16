@@ -39,7 +39,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from kritva_sdk.errors import ContractError, SdkError, Violation
+from kritva_sdk.compat import supported_contracts
+from kritva_sdk.errors import ContractError, SdkError, Violation, _bounded_repr
 
 __all__ = [
     "FRAME_GRAPH_CONTRACT_VERSION", "FG_ERROR_CODES", "QUAT_TOLERANCE", "SIGN_EPSILON", "TRANSLATION_UNIT",
@@ -174,11 +175,12 @@ def validate_graph(doc: object) -> tuple[Violation, ...]:
         out.append(_v("FG_UNKNOWN_FIELD", f, "field is not defined by contract %s" % FRAME_GRAPH_CONTRACT_VERSION))
     if "contract_version" in doc:
         ver = doc["contract_version"]
+        supported = supported_contracts()["frame_graph"]
         if not isinstance(ver, str):
             out.append(_v("FG_MALFORMED", "contract_version", "must be a string"))
-        elif ver != FRAME_GRAPH_CONTRACT_VERSION:
+        elif ver not in supported:
             out.append(_v("FG_UNSUPPORTED_VERSION", "contract_version",
-                          "%r is not supported; supported: %s" % (ver, FRAME_GRAPH_CONTRACT_VERSION)))
+                          "%s is not supported; supported: %s" % (_bounded_repr(ver), ", ".join(supported))))
     transforms = doc.get("transforms")
     if "transforms" in doc and not isinstance(transforms, list):
         out.append(_v("FG_MALFORMED", "transforms", "must be an array"))

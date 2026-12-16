@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import kritva_sdk.stream as stream  # noqa: E402
 from kritva_sdk.compat import supported_contracts  # noqa: E402
-from kritva_sdk.errors import ContractError, SdkError  # noqa: E402
+from kritva_sdk.errors import _ECHO_LIMIT, ContractError, SdkError  # noqa: E402
 from kritva_sdk.stream import (Stream, StreamChecker, StreamClose, StreamContractError, StreamOpen,  # noqa: E402
                                StreamResult, StreamSample, StreamUsageError, UnsupportedStreamVersion, check_stream,
                                parse_stream)
@@ -227,6 +227,23 @@ class SequenceAndTimestampTest(unittest.TestCase):
         doc = build([1, 2], first=None, last=None)
         doc["records"][2]["sample"].update(kind="range", measurements={"distance": {"value": 1, "unit": "m"}})
         self.assertEqual(codes(doc)[0], ["STREAM_KIND_CHANGE"])
+
+    def test_echoed_values_are_bounded(self):
+        huge = "q" * 100_000
+        doc = build([1, 2], first=None, last=None)
+        doc["records"][2]["sample"]["sensor_id"] = huge
+        doc["records"][2]["sample"]["kind"] = huge
+        doc["stream_version"] = huge
+        r = check_stream(doc)
+        self.assertEqual(sorted(d.code for d in r.stream),
+                         ["STREAM_KIND_CHANGE", "STREAM_SENSOR_CHANGE", "STREAM_UNSUPPORTED_VERSION"])
+        for d in r.stream:
+            with self.subTest(code=d.code):
+                self.assertLessEqual(len(d.message), 2 * _ECHO_LIMIT + 100)
+        doc = build([1, 2], first=None, last=None)
+        doc["records"][2]["sample"]["sensor_id"] = "imu.other"
+        self.assertEqual([d.message for d in check_stream(doc).stream],
+                         ["'imu.other' differs from the stream sensor 'imu.main'"])
 
     def test_sample_violations_keep_the_unchanged_upstream_codes(self):
         doc = build([1, 2], first=None, last=None)
