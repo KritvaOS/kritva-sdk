@@ -85,7 +85,7 @@ The SDK is a client-side library. It sits above Skill and approved service APIs 
 
 ## Toolchain and Development Workflow
 
-Python is the first language (3.12+ proposed, see [ADR-001](docs/adr/ADR-001-sdk-language-and-package.md)). No package build exists yet. `make hooks-install` enables the pre-push hook, and `make preflight` runs the CI checks that are implemented. Engineering gates (`make check`, `make test`) report NOT_IMPLEMENTED and exit non-zero; that is not a pass.
+Python is the first language (3.12+ proposed, see [ADR-001](docs/adr/ADR-001-sdk-language-and-package.md)). `pyproject.toml` builds the wheel and source distribution (`make packaging-test` builds both in a hash-pinned environment); no release has been published. `make hooks-install` enables the pre-push hook, and `make preflight` runs the CI checks that are implemented. The engineering gates, `make check` and `make test` among them, are implemented (see Build, Test, Regression and Validation below); a failed, skipped or incomplete gate exits non-zero and is never a pass.
 
 ## Dependencies and Interfaces
 
