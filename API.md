@@ -31,6 +31,8 @@ graph = parse_frame_graph(document)         # a conformant FrameGraph, or FrameG
 resolution = resolve(graph, "sensor", "world")   # Resolution: a canonical transform or the FG_ violations, never both
 ```
 
+The stream models validate on construction too: `StreamOpen`, `StreamSample` and `StreamClose` raise `ContractError` (`STREAM_MALFORMED`) for an invalid field, and `Stream(...)` raises the same errors as `parse_stream` for the same document, so no model holds a non-conformant stream.
+
 | Area | Responsibility | Authority |
 |---|---|---|
 | `kritva_sdk.config` | Explicit, validated, immutable configuration | SDK |

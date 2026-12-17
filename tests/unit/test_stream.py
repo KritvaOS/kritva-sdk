@@ -435,6 +435,102 @@ class ModelTest(unittest.TestCase):
         self.assertTrue(c.finish().conformant)
 
 
+class ConstructorValidationTest(unittest.TestCase):
+    """Constructing a model directly validates, as parse_stream does: no invalid record or stream is represented."""
+
+    OPEN = dict(index=0, stream_id="stream_one", sensor_id="imu.main", kind="imu", clock="monotonic")
+
+    def assert_malformed(self, cls, field, **kw):
+        with self.assertRaises(ContractError) as cm:
+            cls(**kw)
+        self.assertEqual([(v.code, v.path) for v in cm.exception.violations], [("STREAM_MALFORMED", field)])
+
+    def test_valid_records_construct(self):
+        self.assertEqual(StreamOpen(**self.OPEN, first_sequence=0).first_sequence, 0)
+        self.assertIsNone(StreamClose(index=5).last_sequence)
+        self.assertEqual(StreamClose(index=5, last_sequence=7).last_sequence, 7)
+
+    def test_open_rejects_each_invalid_field(self):
+        bad = {"index": (-1, True, 1.0, "0", None),
+               "stream_id": ("", "Stream", "stream one", "a" * 33, 5, None),
+               "sensor_id": ("", "IMU", "imu..main", 7, None),
+               "kind": ("radar", "IMU", 1, None),
+               "clock": ("wall", "UTC", 0, None),
+               "first_sequence": (-1, True, 1.5, "1")}
+        for field, values in bad.items():
+            for value in values:
+                with self.subTest(field=field, value=value):
+                    self.assert_malformed(StreamOpen, field, **dict(self.OPEN, **{field: value}))
+
+    def test_open_reports_every_invalid_field(self):
+        with self.assertRaises(ContractError) as cm:
+            StreamOpen(index=-1, stream_id="", sensor_id="", kind="", clock="", first_sequence=-1)
+        self.assertEqual(sorted(v.path for v in cm.exception.violations),
+                         ["clock", "first_sequence", "index", "kind", "sensor_id", "stream_id"])
+
+    def test_close_rejects_each_invalid_field(self):
+        for value in (-1, True, 2.0, "3", None):
+            with self.subTest(index=value):
+                self.assert_malformed(StreamClose, "index", index=value)
+        for value in (-1, False, 2.0, "3"):
+            with self.subTest(last_sequence=value):
+                self.assert_malformed(StreamClose, "last_sequence", index=2, last_sequence=value)
+
+    def test_sample_record_rejects_a_bad_index_or_a_non_model_sample(self):
+        good = parse_stream(build([1])).records[1].sample
+        for value in (-1, True, 1.0, None):
+            with self.subTest(index=value):
+                self.assert_malformed(StreamSample, "index", index=value, sample=good)
+        self.assert_malformed(StreamSample, "sample", index=1, sample=sample(1))
+
+    def records(self, seqs=(1, 2)):
+        return parse_stream(build(list(seqs))).records
+
+    def test_stream_rejects_an_unsupported_version(self):
+        for bad in ("9.9.9", "0.2.0", "", "0.1.0 "):
+            with self.subTest(version=bad):
+                with self.assertRaises(UnsupportedStreamVersion) as cm:
+                    Stream(bad, self.records())
+                self.assertEqual(cm.exception.code, "STREAM_UNSUPPORTED_VERSION")
+        with self.assertRaises(StreamContractError) as cm:
+            Stream(1, self.records())                       # type: ignore[arg-type]
+        self.assertNotIsInstance(cm.exception, UnsupportedStreamVersion)
+        self.assertEqual(cm.exception.code, "STREAM_MALFORMED")
+
+    def test_stream_rejects_each_lifecycle_and_order_defect(self):
+        o, s1, s2, c = self.records()
+        o2 = StreamOpen(**dict(self.OPEN, index=3))
+        cases = {"STREAM_OPEN_MISSING": (),
+                 "STREAM_UNTERMINATED": (o, s1, s2),
+                 "STREAM_OPEN_NOT_FIRST": (s1, o, s2, c),
+                 "STREAM_OPEN_REPEATED": (o, s1, s2, o2),
+                 "STREAM_SAMPLE_AFTER_CLOSE": (o, c, s1),
+                 "STREAM_INDEX_MISMATCH": (o, s2, s1, c),
+                 "STREAM_SEQUENCE_REGRESSION": (o, StreamSample(1, s2.sample), StreamSample(2, s1.sample), c),
+                 "STREAM_LAST_SEQUENCE_UNMET": (o, s1, StreamClose(2, last_sequence=9)),
+                 "STREAM_SEQUENCE_GAP": (o, s1, StreamSample(2, self.records((3,))[1].sample), StreamClose(3))}
+        for code, records in cases.items():
+            with self.subTest(code=code):
+                with self.assertRaises(StreamContractError) as cm:
+                    Stream("0.1.0", records)
+                self.assertIn(code, [d.code for d in cm.exception.result.stream])
+                self.assertEqual(cm.exception.result, check_stream({"stream_version": "0.1.0",
+                                                                    "records": [r.to_dict() for r in records]}))
+
+    def test_stream_rejects_records_that_are_not_models(self):
+        o, s1, s2, c = self.records()
+        for records, path in (((o, s1.to_dict(), s2, c), "records[1]"), (None, "records"), ("abc", "records")):
+            with self.subTest(path=path):
+                with self.assertRaises(StreamContractError) as cm:
+                    Stream("0.1.0", records)                # type: ignore[arg-type]
+                self.assertEqual((cm.exception.code, cm.exception.path), ("STREAM_MALFORMED", path))
+
+    def test_stream_keeps_records_as_a_tuple(self):
+        st = Stream("0.1.0", list(self.records()))          # type: ignore[arg-type]
+        self.assertIsInstance(st.records, tuple)
+        self.assertEqual(st, parse_stream(build([1, 2])))
+
+
 class HygieneTest(unittest.TestCase):
     def test_no_oracle_or_third_party_import(self):
         code = ("import sys; sys.path.insert(0, sys.argv[1]); import kritva_sdk, kritva_sdk.stream; "

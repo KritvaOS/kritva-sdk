@@ -376,9 +376,27 @@ def check_stream(doc: object) -> StreamResult:
 
 
 # -- typed models ----------------------------------------------------------------------------------------------
+def _field_errors(checks: tuple[tuple[bool, str, str], ...]) -> None:
+    """Raise :class:`ContractError` with a ``STREAM_MALFORMED`` violation for every ``(ok, field, message)`` that
+    is not ok. The rules and messages are those the checker applies to the same field of a record."""
+    violations = [Violation(path=field, code="STREAM_MALFORMED", message=message)
+                  for ok, field, message in checks if not ok]
+    if violations:
+        raise ContractError(violations)
+
+
+def _is_id(v: object) -> bool:
+    return isinstance(v, str) and _SENSOR_ID_RE.match(v) is not None
+
+
 @dataclass(frozen=True, slots=True)
 class StreamOpen:
-    """The ``open`` record: the identity of the stream, fixed for its lifetime."""
+    """The ``open`` record: the identity of the stream, fixed for its lifetime.
+
+    Construction validates each field as the checker does and raises :class:`ContractError` (code
+    ``STREAM_MALFORMED``, path the field name) for every invalid one. Whether ``index`` equals the record's position
+    is a property of a stream, checked by :class:`Stream`.
+    """
 
     index: int
     stream_id: str
@@ -386,6 +404,16 @@ class StreamOpen:
     kind: str
     clock: str
     first_sequence: int | None = None
+
+    def __post_init__(self) -> None:
+        _field_errors((
+            (_is_seq(self.index), "index", "must be an integer >= 0"),
+            (_is_id(self.stream_id), "stream_id", "must match the identity pattern"),
+            (_is_id(self.sensor_id), "sensor_id", "must match the sensor identity pattern"),
+            (isinstance(self.kind, str) and self.kind in KINDS, "kind", "must be one of %s" % ", ".join(KINDS)),
+            (isinstance(self.clock, str) and self.clock in CLOCKS, "clock", "must be one of %s" % ", ".join(CLOCKS)),
+            (self.first_sequence is None or _is_seq(self.first_sequence), "first_sequence", "must be an integer >= 0"),
+        ))
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {"record": "open", "index": self.index, "stream_id": self.stream_id,
@@ -397,10 +425,15 @@ class StreamOpen:
 
 @dataclass(frozen=True, slots=True)
 class StreamSample:
-    """A ``sample`` record carrying one conformant Sense 0.1.0 sample."""
+    """A ``sample`` record carrying one conformant Sense 0.1.0 sample. Construction raises :class:`ContractError`
+    (``STREAM_MALFORMED``) when ``index`` is not an integer >= 0 or ``sample`` is not a :class:`SenseSample`."""
 
     index: int
     sample: SenseSample
+
+    def __post_init__(self) -> None:
+        _field_errors(((_is_seq(self.index), "index", "must be an integer >= 0"),
+                       (isinstance(self.sample, SenseSample), "sample", "must be a SenseSample")))
 
     def to_dict(self) -> dict[str, Any]:
         return {"record": "sample", "index": self.index, "sample": self.sample.to_dict()}
@@ -408,10 +441,16 @@ class StreamSample:
 
 @dataclass(frozen=True, slots=True)
 class StreamClose:
-    """The ``close`` record."""
+    """The ``close`` record. Construction raises :class:`ContractError` (``STREAM_MALFORMED``, path the field name)
+    when ``index`` or a given ``last_sequence`` is not an integer >= 0."""
 
     index: int
     last_sequence: int | None = None
+
+    def __post_init__(self) -> None:
+        _field_errors(((_is_seq(self.index), "index", "must be an integer >= 0"),
+                       (self.last_sequence is None or _is_seq(self.last_sequence), "last_sequence",
+                        "must be an integer >= 0")))
 
     def to_dict(self) -> dict[str, Any]:
         out: dict[str, Any] = {"record": "close", "index": self.index}
@@ -422,11 +461,26 @@ class StreamClose:
 
 @dataclass(frozen=True, slots=True)
 class Stream:
-    """A complete, conformant stream: one open, zero or more samples, one close, in order. Obtain one only through
-    :func:`parse_stream`; a non-conformant stream cannot be represented."""
+    """A complete, conformant stream: one open, zero or more samples, one close, in order. A non-conformant stream
+    cannot be represented: construction checks the whole stream as :func:`check_stream` does and raises
+    :class:`UnsupportedStreamVersion` or :class:`StreamContractError` exactly as :func:`parse_stream` would for the
+    same document. ``records`` must hold only :class:`StreamOpen`, :class:`StreamSample` and :class:`StreamClose`
+    values; a list is kept as a tuple."""
 
     stream_version: str
     records: tuple[StreamOpen | StreamSample | StreamClose, ...]
+
+    def __post_init__(self) -> None:
+        recs = self.records
+        if not isinstance(recs, (list, tuple)):
+            _raise_for(StreamResult((StreamDiagnostic(-1, "STREAM_MALFORMED", "records",
+                                                      "must be a tuple of StreamOpen, StreamSample and StreamClose"),)))
+        for i, r in enumerate(recs):
+            if not isinstance(r, (StreamOpen, StreamSample, StreamClose)):
+                _raise_for(StreamResult((StreamDiagnostic(i, "STREAM_MALFORMED", "records[%d]" % i,
+                                                          "must be a StreamOpen, StreamSample or StreamClose"),)))
+        object.__setattr__(self, "records", tuple(recs))
+        _raise_for(check_stream(self.to_dict()))
 
     def to_dict(self) -> dict[str, Any]:
         """Return the JSON-compatible document, with no omitted field and no conversion."""
@@ -454,18 +508,22 @@ def _violations_of(result: StreamResult) -> tuple[Violation, ...]:
     return tuple(out)
 
 
+def _raise_for(result: StreamResult) -> None:
+    """Raise :class:`UnsupportedStreamVersion` or :class:`StreamContractError` unless ``result`` is conformant."""
+    for d in result.stream:
+        if d.code == "STREAM_UNSUPPORTED_VERSION":
+            raise UnsupportedStreamVersion(result, (Violation(path=d.path, code=d.code, message=d.message),))
+    if not result.conformant:
+        raise StreamContractError(result)
+
+
 def parse_stream(doc: object) -> Stream:
     """Check ``doc`` and build a :class:`Stream`, or raise.
 
     An unsupported ``stream_version`` string raises :class:`UnsupportedStreamVersion` at once with the upstream code
     ``STREAM_UNSUPPORTED_VERSION``. Any other defect raises :class:`StreamContractError`. Nothing partial is returned.
     """
-    result = check_stream(doc)
-    for d in result.stream:
-        if d.code == "STREAM_UNSUPPORTED_VERSION":
-            raise UnsupportedStreamVersion(result, (Violation(path=d.path, code=d.code, message=d.message),))
-    if not result.conformant:
-        raise StreamContractError(result)
+    _raise_for(check_stream(doc))
     assert isinstance(doc, dict)
     records: list[StreamOpen | StreamSample | StreamClose] = []
     for rec in doc["records"]:
