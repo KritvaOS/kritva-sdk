@@ -211,6 +211,36 @@ class IntegrationGateTest(unittest.TestCase):
     def test_usage_error(self):
         self.assertEqual(quiet(integration_gate.main, ["--bogus"])[0], 2)
 
+    def test_int03_catches_error_text_that_echoes_the_input(self):
+        """INT-03's secret check must be able to fail: a parser whose error text repeats the whole input (a planted
+        leak that keeps every code unchanged) fails INT-03 for each contract family (audit finding KCI-SDK-04)."""
+        from unittest import mock
+        from kritva_sdk.errors import ContractError, Violation
+
+        def leaky(real):
+            def parse(doc):
+                try:
+                    return real(doc)
+                except ContractError as exc:
+                    raise ContractError([Violation(v.path, v.code, "%s %r" % (v.message, doc))
+                                         for v in exc.violations]) from None
+            return parse
+
+        import kritva_sdk.frame_graph
+        import kritva_sdk.sense
+        import kritva_sdk.stream
+        for module, name in ((kritva_sdk.sense, "parse_sample"), (kritva_sdk.stream, "parse_stream"),
+                             (kritva_sdk.frame_graph, "parse_frame_graph")):
+            with self.subTest(parser=name):
+                with mock.patch.object(module, name, leaky(getattr(module, name))):
+                    with self.assertRaises(AssertionError) as cm:
+                        integration_gate.int03()
+                self.assertIn("secret in error text", str(cm.exception))
+
+    def test_int03_does_not_rely_on_an_environment_variable(self):
+        body = Path(integration_gate.__file__).read_text(encoding="utf-8").split("def int03", 1)[1].split("\ndef ", 1)[0]
+        self.assertFalse("os.environ" in body, "INT-03 sets an environment variable that the SDK never reads")
+
 
 if __name__ == "__main__":
     unittest.main()

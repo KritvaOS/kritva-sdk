@@ -5,7 +5,8 @@
 
 INT-01 fresh isolated interpreter imports every module with the network disabled and loads no forbidden module
 INT-02 wire path: every vendored valid sample, stream and frame graph fixture goes JSON text -> parse -> to_dict -> JSON text unchanged
-INT-03 negative path: every invalid sample, stream and frame graph fixture is rejected with its documented codes, and no secret reaches error text
+INT-03 negative path: every invalid sample, stream and frame graph fixture is rejected with its documented codes; a secret in
+       the undefined fields of any fixture is rejected and never reaches error text
 INT-04 provenance: the drift checker passes on the repository and fails on a tampered copy (separate process)
 INT-05 oracle: kritva_sdk.sense, .stream and .frame_graph equal the pinned kritva-sense validator, checker, reference implementation, generator and harness (needs the oracle)
 INT-06 packaging: hash-pinned wheel and sdist build, clean-venv install, import, resources (needs network or wheelhouse)
@@ -97,60 +98,85 @@ def int02():
     return f"{n} sample, {s} stream and {g} frame graph valid fixtures round-trip unchanged"
 
 
+def _with_secret(value):
+    """A copy of ``value`` in which every object also holds the undefined field ``x_note`` set to SECRET."""
+    if isinstance(value, dict):
+        out = {k: _with_secret(v) for k, v in value.items()}
+        out["x_note"] = SECRET
+        return out
+    if isinstance(value, list):
+        return [_with_secret(v) for v in value]
+    return value
+
+
+def _assert_no_secret(name, parse, doc):
+    """``doc`` with SECRET in an undefined field of every object is rejected, and SECRET is in no error text."""
+    from kritva_sdk.errors import ContractError
+    try:
+        parse(_with_secret(doc))
+    except ContractError as exc:
+        text = [str(exc), repr(exc)] + [v.path + " " + v.message for v in exc.violations]
+        assert not any(SECRET in t for t in text), f"{name}: secret in error text"
+    else:
+        raise AssertionError(f"{name}: accepted with an undefined field")
+
+
 def int03():
     sys.path.insert(0, str(ROOT / "src"))
     from kritva_sdk.errors import ContractError
+    from kritva_sdk.frame_graph import parse_frame_graph
     from kritva_sdk.sense import parse_sample
-    old = os.environ.get("KRITVA_TOKEN")
-    os.environ["KRITVA_TOKEN"] = SECRET
-    try:
-        n = 0
-        for name, doc in fixtures("invalid"):
-            try:
-                parse_sample(doc["sample"])
-            except ContractError as exc:
-                codes = {v.code for v in exc.violations}
-                if "UNSUPPORTED_CONTRACT_VERSION" not in doc["expected_codes"]:
-                    assert codes == set(doc["expected_codes"]), f"{name}: {sorted(codes)}"
-                assert SECRET not in str(exc) and SECRET not in repr(exc), f"{name}: secret in error text"
-                n += 1
-            else:
-                raise AssertionError(f"{name}: not rejected")
-        from kritva_sdk.frame_graph import parse_frame_graph
-        from kritva_sdk.stream import parse_stream
-        expected = json.loads((STREAM_DATA / "expected.json").read_text(encoding="utf-8"))
-        s = 0
-        for name, doc in stream_fixtures("invalid"):
-            want = {c for part in expected[name[:-5]].values() for _, c in part}
-            try:
-                parse_stream(doc)
-            except ContractError as exc:
-                codes = {v.code for v in exc.violations}
-                if "STREAM_UNSUPPORTED_VERSION" not in want:
-                    assert codes == want, f"stream {name}: {sorted(codes)} != {sorted(want)}"
-                assert SECRET not in str(exc) and SECRET not in repr(exc), f"{name}: secret in error text"
-                s += 1
-            else:
-                raise AssertionError(f"stream {name}: not rejected")
-        g = 0
-        for name, doc in frame_fixtures("invalid"):
-            try:
-                parse_frame_graph(doc["graph"])
-            except ContractError as exc:
-                codes = {v.code for v in exc.violations}
-                if "FG_UNSUPPORTED_VERSION" not in doc["expected_codes"]:
-                    assert codes == set(doc["expected_codes"]), f"frame graph {name}: {sorted(codes)}"
-                assert SECRET not in str(exc) and SECRET not in repr(exc), f"{name}: secret in error text"
-                g += 1
-            else:
-                raise AssertionError(f"frame graph {name}: not rejected")
-    finally:
-        if old is None:
-            del os.environ["KRITVA_TOKEN"]
+    from kritva_sdk.stream import parse_stream
+    n = 0
+    for name, doc in fixtures("invalid"):
+        try:
+            parse_sample(doc["sample"])
+        except ContractError as exc:
+            codes = {v.code for v in exc.violations}
+            if "UNSUPPORTED_CONTRACT_VERSION" not in doc["expected_codes"]:
+                assert codes == set(doc["expected_codes"]), f"{name}: {sorted(codes)}"
+            n += 1
         else:
-            os.environ["KRITVA_TOKEN"] = old
+            raise AssertionError(f"{name}: not rejected")
+    expected = json.loads((STREAM_DATA / "expected.json").read_text(encoding="utf-8"))
+    s = 0
+    for name, doc in stream_fixtures("invalid"):
+        want = {c for part in expected[name[:-5]].values() for _, c in part}
+        try:
+            parse_stream(doc)
+        except ContractError as exc:
+            codes = {v.code for v in exc.violations}
+            if "STREAM_UNSUPPORTED_VERSION" not in want:
+                assert codes == want, f"stream {name}: {sorted(codes)} != {sorted(want)}"
+            s += 1
+        else:
+            raise AssertionError(f"stream {name}: not rejected")
+    g = 0
+    for name, doc in frame_fixtures("invalid"):
+        try:
+            parse_frame_graph(doc["graph"])
+        except ContractError as exc:
+            codes = {v.code for v in exc.violations}
+            if "FG_UNSUPPORTED_VERSION" not in doc["expected_codes"]:
+                assert codes == set(doc["expected_codes"]), f"frame graph {name}: {sorted(codes)}"
+            g += 1
+        else:
+            raise AssertionError(f"frame graph {name}: not rejected")
+    # secret handling: a secret carried in an input's undefined fields never reaches error text (str, repr or any
+    # violation), for every valid and invalid fixture of each family
+    k = 0
+    for group in ("valid", "invalid"):
+        for name, doc in fixtures(group):
+            _assert_no_secret(name, parse_sample, doc["sample"])
+            k += 1
+        for name, doc in stream_fixtures(group):
+            _assert_no_secret(f"stream {name}", parse_stream, doc)
+            k += 1
+        for name, doc in frame_fixtures(group):
+            _assert_no_secret(f"frame graph {name}", parse_frame_graph, doc["graph"])
+            k += 1
     return (f"{n} sample, {s} stream and {g} frame graph invalid fixtures rejected with documented codes; "
-            "no secret in error text")
+            f"{k} fixtures with a secret in undefined fields rejected without it in error text")
 
 
 def int04():
