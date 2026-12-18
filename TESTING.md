@@ -52,3 +52,5 @@ Evidence records exact commit SHA, CI run ID, command, result, environment and s
 A failed, skipped or missing scenario is never a pass: a skip exits 4 (INCOMPLETE). `jsonschema` and kritva-sense are test-only; the SDK has no runtime dependency on either. CI (`gates` workflow) runs all of these with the pinned oracle and `KRITVA_REQUIRE_ORACLE=1`. Software conformance is never physical or safety validation.
 
 The `commit-message-check` workflow also runs `scripts/check_conflict_markers.py` over the files a pull request adds, modifies or renames, and fails on merge-conflict markers (lines starting `<<<<<<< ` or `>>>>>>> `, and `=======` inside such a block); its self-test `scripts/test_check_conflict_markers.py` runs first. Locally: `python3 scripts/check_conflict_markers.py FILE...`.
+
+The same workflow then runs `scripts/check_action_pins.py`, which fails when a `uses:` reference in `.github/` or an `action.yml` is not pinned to a full commit SHA with a version comment (for example `actions/checkout@<sha> # v5.1.0`); its self-test `scripts/test_check_action_pins.py` runs first. Locally: `python3 scripts/check_action_pins.py`.
