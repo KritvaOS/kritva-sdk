@@ -1,6 +1,6 @@
 # Acceptance Criteria: kritva-sdk
 
-Standard: Kritva V2 acceptance standard in kritva-program (PD-005 / PD-006; canonical copy maintained in kritva-standard). These repository-level criteria are PROPOSED. Task criteria live beside each task under `planning/milestones/`.
+Standard: the Kritva V2 acceptance standard, APPROVED (PD-005 and PD-006 by D-080) and controlling under Owner decision Q-OD-01 (2026-12-19); authoritative copy `common/acceptance/ACCEPTANCE_STANDARD.md` in `KritvaOS/kritva-standard`. These repository-level criteria are PROPOSED. Task criteria live beside each task under `planning/milestones/`.
 
 ## 1. Purpose and scope
 Owns Python developer APIs, client ergonomics, typed models, configuration, transport adapters, compatibility declarations, packaging, examples and docs. Does not own upstream contracts, Control Plane service, simulator, hardware drivers, safety policy or physical validation.
