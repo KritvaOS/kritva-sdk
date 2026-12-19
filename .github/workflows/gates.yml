@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   gates:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     env:
       KRITVA_REQUIRE_ORACLE: "1"
@@ -39,17 +39,15 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: "3.12"
+          python-version: "3.12.16"
       - name: Check out kritva-sense at the exact pinned commit
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           repository: KritvaOS/kritva-sense
           ref: 543f5743d6ffd8fa1ed1ee5fdbf8295ae6a69a77
           path: upstream-sense
-      - name: Test-only dependency (JSON Schema subset check, INT-07)
-        run: python3 -m pip install "jsonschema==4.23.0"
-      - name: Test-only dependency (static type check)
-        run: python3 -m pip install "mypy==2.3.1"
+      - name: Test-only dependencies (jsonschema for INT-07, mypy for the type check), hash-pinned
+        run: python3 -m pip install --disable-pip-version-check --no-deps --require-hashes -r tests/requirements-ci.txt
       - name: Type check (mypy --strict on the library)
         run: python3 -m mypy --strict src/kritva_sdk
       - name: Structure, lint and docs
