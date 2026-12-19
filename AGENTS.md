@@ -32,7 +32,7 @@ Use unit, contract, integration and regression tests as appropriate. Simulation 
 
 ## Program governance
 - Follow the Kritva V2 acceptance standard and task-ID convention.
-- The SDK workstream is registered centrally (D-149). Local task status never creates credit: KOS-SDK-001 to 003 are complete with program acceptance pending, KOS-SDK-004 to 009 are approved plan scope (D-153), not started.
+- The SDK workstream is registered centrally (D-149). Local task status never creates credit: KOS-SDK-001 to 003 and 005 are complete and accepted by the program (approvals A904 to A907, credited at baseline v20); KOS-SDK-004 and 006 to 009 are approved plan scope (D-153), not started.
 - Never modify central baseline, approvals, gate closures, workstreams or generated program views from this repository.
 - A local merge, tag or CI pass does not close a central milestone.
 

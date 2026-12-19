@@ -1,6 +1,6 @@
 # Kritva SDK Testing Strategy
 
-**Status:** APPROVED strategy with the gates below implemented for KOS-SDK-001 to 003 (program acceptance pending). Gates not listed in the table are not implemented.
+**Status:** APPROVED strategy with the gates below implemented for KOS-SDK-001 to 003 (program acceptance recorded, approvals A904 to A906). Gates not listed in the table are not implemented.
 
 | Level | Purpose |
 |---|---|

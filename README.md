@@ -13,7 +13,7 @@
 | Repository Owner | Project owner |
 | Architecture | [ARCHITECTURE.md](ARCHITECTURE.md) (design approved by the owner, D-150) |
 | Milestones | [planning/MILESTONE.md](planning/MILESTONE.md) (local mapping; none closed) |
-| Tasks | [planning/TASKS.md](planning/TASKS.md) (001 to 003 complete, acceptance pending; 004 to 009 approved plan, not started) |
+| Tasks | [planning/TASKS.md](planning/TASKS.md) (001 to 003 and 005 complete and accepted by the program; 004 and 006 to 009 approved plan, not started) |
 | Acceptance Criteria | [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) (PROPOSED) |
 | Status Reporting | [status/status.json](status/status.json) (schema 2.0) and the generated progress view [status/STATUS.md](status/STATUS.md) (see Status Reporting and Program Integration) |
 | License | [LICENSE](LICENSE) (Apache-2.0) |
@@ -74,7 +74,7 @@ The local plan maps to V2-M1, M2, M3, M5, M7 and M8. V2-M4 is not a direct SDK d
 
 | Dimension | Source record | Authority |
 |---|---|---|
-| Execution | the task status in [planning/TASKS.md](planning/TASKS.md); 001 to 003 complete (acceptance pending), 004 to 009 approved plan, not started | The task owner records it |
+| Execution | the task status in [planning/TASKS.md](planning/TASKS.md); 001 to 003 and 005 complete (program acceptance recorded), 004 and 006 to 009 approved plan, not started | The task owner records it |
 | Evidence | none recorded in the status source: SDK-002 implementation is in the merged pull request history, not cited as task evidence | Evidence is recorded at acceptance, by the author, and checked by another reviewer |
 | Acceptance | [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md), the review record and the central approvals in kritva-program | The independent reviewer and the owner, never a status report |
 | Release readiness | not defined: no release, tag or completion record exists | The owner, through the central gates |

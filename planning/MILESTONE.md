@@ -1,6 +1,6 @@
 # Kritva SDK Milestone Plan
 
-**Status:** local mapping; the SDK workstream is registered centrally (D-149) and its planning rows are approved (D-153). V2-M1 and V2-M2 tasks are complete here with program acceptance pending; the rest is approved plan, not started. No milestone is closed.
+**Status:** local mapping; the SDK workstream is registered centrally (D-149) and its planning rows are approved (D-153). V2-M1 and V2-M2 tasks and KOS-SDK-005 are complete here and accepted by the program (approvals A904 to A907); the rest is approved plan, not started. No milestone is closed.
 
 | Program milestone | Local SDK milestone | Outcome |
 |---|---|---|
