@@ -47,7 +47,7 @@ Immutable commit SHAs, CI run IDs, test reports, dependency audit, compatibility
 Follow Kritva V2 standard: stable task ID, approved criteria, merged PR, required checks on exact commit, recorded reviews, docs/changelog, immutable evidence and no blocker converted into pass.
 
 ## 9. Known limitations
-SDK repository is not yet assigned in the central SDK workstream. KOS-SDK-001 to 003 are complete with program acceptance pending and KOS-SDK-004 to 009 are approved plan scope (D-153); none has weight or credit until kritva-program baselines it. Upstream versions and Control Plane API remain unpinned. No runtime or passing gate is claimed.
+The SDK is registered centrally as workstream SDK (kritva-program D-149). KOS-SDK-001 to 003 and KOS-SDK-005 are in the program baseline and accepted by the Owner under D-155 and D-161 (interim D-047, not independent; kritva-program approvals A904 to A907), on evidence commits with the required gates green as those approvals record; kritva-program credits them. KOS-SDK-004 and 006 to 009 are approved plan scope (D-153), not started; none of them has weight or credit until kritva-program baselines it. Upstream versions and Control Plane API remain unpinned. No runtime is claimed, and no gate is claimed beyond those recorded in the approvals.
 
 ## 10. Change control
 Accepted criteria are immutable. Changes require a new revision and review.
