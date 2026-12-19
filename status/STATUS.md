@@ -2,7 +2,7 @@
 
 # Progress: KritvaOS/kritva-sdk
 
-Derived snapshot of the kritva-program status view, taken 2026-11-28T03:27:13Z at baseline v17 (APPROVED). It can lag the program. The program view is the record: [https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md](https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md).
+Derived snapshot of the kritva-program status view, taken 2026-12-19T07:01:45Z at baseline v20 (APPROVED). It can lag the program. The program view is the record: [https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md](https://github.com/KritvaOS/kritva-program/blob/main/v2/tracking/STATUS_VIEW.md).
 
 This repository sends facts only and earns no program credit by itself. Acceptance is decided by kritva-program, and this file never approves anything.
 
@@ -49,7 +49,7 @@ Owner-approved V2 planning scope that is not in the baseline yet. Weights are es
 |---|---|---|---|---|---|
 | `PROPOSED-NEW-SDK-004` | Control Plane client and transport foundation (excludes job operations; conditional on an approved Control Plane API) | M3 | 5 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-SDK-009` | Motion, Mind and Skill adapters (conditional on approved, tagged component contracts) | M3 | 6 | NOT_STARTED | NOT BASELINED |
-| `PROPOSED-NEW-COMMUNITY-012-01` | SDK developer API and CLI | M4 | 4 | NOT_STARTED | NOT BASELINED |
+| `PROPOSED-NEW-COMMUNITY-012-01` | SDK Python developer API (CLI is owned by Studio, D-201) | M4 | 4 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-012-02` | SDK examples, documentation and clean-environment tests | M4 | 5 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-014-01` | SDK job submit, status and cancel integration | M5 | 4 | NOT_STARTED | NOT BASELINED |
 | `PROPOSED-NEW-COMMUNITY-014-02` | SDK result retrieval and error handling | M5 | 5 | NOT_STARTED | NOT BASELINED |
@@ -64,6 +64,6 @@ Owner-approved V2 planning scope that is not in the baseline yet. Weights are es
 | Execution | 4 of 4 baselined tasks reported COMPLETE by this repository | this repository's own report |
 | Evidence | no evidence gap recorded for this repository in the program's evidence health | the program's CI run verification |
 | Acceptance | 23 / 66 weight (bar above) | kritva-program approvals |
-| Release readiness | NOT_READY for the program; this progress figure is not readiness | program gates |
+| Release readiness | Program-level only: NOT_READY, evaluated 2026-12-19T07:01:45Z (READY means no open program release gate and every baseline task credited). It is not this repository's or any deliverable's readiness, and this progress figure is not readiness | program gates |
 
 Reported execution is not acceptance, and a bar is not release readiness. Refresh this file by running `tools/publish_repo_progress.py` in kritva-program and merging the resulting pull request here.
