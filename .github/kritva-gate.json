@@ -5,7 +5,7 @@
     "basis": "D-044 format; new repo or program"
   },
   "depends_on": [
-    "kritva-core"
+    "kritva-sense"
   ],
   "github_repo": "KritvaOS/kritva-sdk",
   "kind": "library",
