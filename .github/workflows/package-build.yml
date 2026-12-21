@@ -1,4 +1,7 @@
 # package-build.yml: unit tests and packaging tests for the kritva-sdk package (KOS-SDK-002, AC-001..006).
+# The matrix job names carry the Python patch version and change when the pin
+# changes; package-build-all keeps one stable name that passes only when every
+# matrix job passed, so it can be proposed as the required check.
 name: package-build
 
 on:
@@ -26,3 +29,17 @@ jobs:
         run: make test-unit
       - name: Packaging tests (hash-pinned build, clean-venv install, reproducibility)
         run: make packaging-test
+
+  package-build-all:
+    name: package-build-all
+    needs: package-build
+    if: ${{ always() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every package-build matrix job to pass
+        env:
+          MATRIX_RESULT: ${{ needs.package-build.result }}
+        run: |
+          echo "package-build matrix result: ${MATRIX_RESULT}"
+          test "${MATRIX_RESULT}" = "success"
