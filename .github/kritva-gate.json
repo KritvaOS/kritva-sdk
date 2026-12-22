@@ -29,7 +29,11 @@
     "secret-scan",
     "commit-message-check",
     "pr-acceptance-gate",
-    "readme-check"
+    "readme-check",
+    "gates",
+    "schema-drift",
+    "sense-conformance",
+    "package-build-all"
   ],
   "task_prefix": "KOS-SDK",
   "task_registry": {
