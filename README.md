@@ -109,7 +109,7 @@ See [SECURITY.md](SECURITY.md). Client-side validation never replaces server aut
 
 ## Release and Versioning
 
-No release exists. A 0.1.0 preview is planned only after the acceptance gates pass. See [CHANGELOG.md](CHANGELOG.md).
+No release exists. The package version is `0.1.0rc1`, a PEP 440 pre-release of 0.1.0 prepared for the owner's pre-release tag (audit finding KCI-X-17); no tag exists until the owner creates one after verifying the commit and tree, and the tag name is the owner's decision. A final 0.1.0 needs its own owner decision. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Ownership and Escalation
 

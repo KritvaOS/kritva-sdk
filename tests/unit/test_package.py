@@ -12,8 +12,15 @@ sys.path.insert(0, str(ROOT / "src"))
 class PackageFoundationTest(unittest.TestCase):
     def test_version_is_pep440_and_exported(self):
         mod = importlib.import_module("kritva_sdk")
-        self.assertRegex(mod.__version__, r"^\d+\.\d+\.\d+(\.dev\d+)?$")
+        # canonical PEP 440 release, optional pre-release (a, b, rc) and optional development release; no local part
+        self.assertRegex(mod.__version__, r"^\d+\.\d+\.\d+((a|b|rc)\d+)?(\.dev\d+)?$")
         self.assertEqual(mod.__all__, ["SdkConfig", "__version__", "supported_contracts"])
+
+    def test_version_is_a_pre_release_of_0_1_0(self):
+        # KCI-X-17: the package is a PEP 440 pre-release of 0.1.0 until the owner decides a final release, so a
+        # consumer range such as ">=0.1.0rc1,<0.2" admits it and ">=0.1,<0.2" alone does not
+        mod = importlib.import_module("kritva_sdk")
+        self.assertRegex(mod.__version__, r"^0\.1\.0(a|b|rc)\d+$")
 
     def test_base_import_pulls_no_forbidden_modules(self):
         importlib.import_module("kritva_sdk")
