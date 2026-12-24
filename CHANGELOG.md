@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Docs: `release/BUILD_RECORD_0.1.0rc1.md` records the SHA-256 of the wheel and the normalised source distribution built from `347dd5f` (version `0.1.0rc1`, the D-241 tag target) with the hash-pinned build tools, written before the tag exists. Three clean builds (Python 3.12.16 and 3.13.18, Linux x86_64) were byte-identical. Nothing is published and no tag is created. Audit finding KCI-X-17, in part.
 - Establish proposed Python-first SDK architecture, governance and V2-aligned planning.
 - No runtime API, package implementation or release is included.
 - KOS-SDK-003 stage a: add `kritva_sdk.errors` (typed errors preserving upstream codes), `kritva_sdk.compat` (`supported_contracts()`, early version checks) and a minimal frozen `SdkConfig`. Planning-only; no release.
